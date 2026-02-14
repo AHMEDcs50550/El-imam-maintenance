@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شركة الإمام للأدوات الكهربائية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #d4af37;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(212, 175, 55, 0.3);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at center, #001233 0%, #000105 100%);
+            color: #fff; text-align: center; overflow-x: hidden;
+        }
+
+        .cursor-glow {
+            position: fixed; width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.07) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none; z-index: 0;
+            transform: translate(-50%, -50%);
+        }
+
+        .stars-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+
+        .ticker-wrap {
+            width: 100%; background: rgba(212, 175, 55, 0.1);
+            backdrop-filter: blur(5px); border-bottom: 1px solid var(--border);
+            overflow: hidden; white-space: nowrap; padding: 10px 0;
+        }
+        .ticker-item {
+            display: inline-block; padding: 0 50px; font-size: 0.9rem;
+            color: var(--gold); animation: ticker 20s linear infinite;
+        }
+
+        header { padding: 40px 20px; }
+
+        h1 {
+            font-size: clamp(2rem, 6vw, 3.5rem); margin-bottom: 30px;
+            background: linear-gradient(90deg, var(--gold), #fff, var(--gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 3s infinite linear;
+        }
+
+        .hero-card {
+            display: flex; flex-direction: column; align-items: center; gap: 15px;
+            max-width: 650px; margin: 0 auto; padding: 35px;
+            background: var(--glass); backdrop-filter: blur(20px);
+            border-radius: 35px; border: 1px solid var(--border);
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+        }
+
+        .name-main { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 900; }
+        .name-son { font-size: 1.6rem; color: #cbd5e1; }
+        
+        .address-tag {
+            background: rgba(212, 175, 55, 0.1); padding: 8px 25px;
+            border-radius: 50px; border: 1px solid var(--gold);
+            font-size: 1rem; color: var(--gold);
+            animation: float 3s ease-in-out infinite; display: inline-block; margin: 5px;
+        }
+
+        .service-pill {
+            margin-top: 10px; padding: 12px 35px;
+            border: 1px solid var(--gold); border-radius: 50px;
+            font-weight: bold; color: var(--gold); animation: pulse-glow 2s infinite;
+        }
+
+        .work-time-frame {
+            margin: 30px auto; max-width: fit-content; padding: 15px 40px;
+            background: rgba(255, 255, 255, 0.02); border: 1px dashed var(--gold);
+            border-radius: 25px; display: flex; align-items: center; gap: 15px;
+            animation: sideFloat 5s ease-in-out infinite;
+        }
+
+        .gallery {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px; padding: 40px 8%; max-width: 1300px; margin: 0 auto;
+        }
+
+        .glass-card {
+            background: var(--glass); border-radius: 35px; padding: 30px;
+            border: 1px solid rgba(255,255,255,0.05); transition: 0.5s; cursor: pointer;
+            position: relative; overflow: hidden; opacity: 0; transform: translateY(30px);
+        }
+
+        .glass-card.reveal { opacity: 1; transform: translateY(0); }
+
+        .glass-card::after {
+            content: ''; position: absolute; top: -50%; left: -150%; width: 100%; height: 200%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg); animation: sheen 4s infinite;
+        }
+
+        .glass-card:hover { transform: scale(1.05); border-color: var(--gold); }
+        .glass-card img { width: 100%; height: 220px; object-fit: contain; }
+
+        .team-img {
+            width: 120px !important; height: 120px !important; border-radius: 50%;
+            object-fit: cover !important; border: 3px solid var(--gold);
+            margin-bottom: 15px; box-shadow: 0 0 15px rgba(212, 175, 55, 0.3);
+        }
+
+        .faq-section { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+        .faq-item {
+            background: var(--glass); border: 1px solid var(--border);
+            margin-bottom: 15px; border-radius: 20px; overflow: hidden; text-align: right;
+            backdrop-filter: blur(10px); transition: 0.3s;
+        }
+        .faq-question {
+            padding: 20px; cursor: pointer; display: flex; justify-content: space-between;
+            align-items: center; font-weight: bold; color: var(--gold); font-size: 1.2rem;
+        }
+        .faq-answer {
+            max-height: 0; overflow: hidden; transition: max-height 0.4s ease-out;
+            padding: 0 25px; color: #cbd5e1; line-height: 1.6;
+        }
+
+        .form-input {
+            width: 100%; padding: 12px; margin: 10px 0; border-radius: 10px;
+            border: 1px solid var(--border); background: rgba(0,0,0,0.3);
+            color: #fff; font-family: 'Cairo'; outline: none; box-sizing: border-box;
+        }
+
+        .status-box {
+            display: none; margin-top: 20px; padding: 20px; border-radius: 15px;
+            background: rgba(212, 175, 55, 0.1); border: 1px solid var(--gold);
+        }
+
+        .whatsapp-float {
+            position: fixed; bottom: 30px; left: 30px; background: #25d366;
+            width: 70px; height: 70px; border-radius: 50%; display: flex;
+            justify-content: center; align-items: center; font-size: 35px;
+            box-shadow: 0 10px 30px rgba(37,211,102,0.5); z-index: 1000;
+            animation: whatsapp-pulse 2s infinite; cursor: pointer; color: white; text-decoration: none;
+        }
+
+        .phone-frame {
+            display: flex; align-items: center; justify-content: center;
+            gap: 15px; width: 90%; max-width: 350px; padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid var(--gold);
+            border-radius: 50px; text-decoration: none; color: #fff;
+            transition: 0.4s; font-weight: bold; margin: 0 auto;
+        }
+        .phone-frame:hover { background: var(--gold); color: #000; transform: scale(1.05); }
+
+        .contact-frame-container { display: flex; flex-direction: column; align-items: center; gap: 15px; width: 100%; margin-top: 15px; }
+
+        @keyframes ticker { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+        @keyframes shine { 0% { background-position: -200%; } 100% { background-position: 200%; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+        @keyframes sideFloat { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-20px); } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: 0 0 5px var(--gold); } 50% { box-shadow: 0 0 25px var(--gold); } }
+        @keyframes sheen { 100% { left: 150%; } }
+        @keyframes whatsapp-pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { transform: scale(1.1); box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+
+        #overlay { position: fixed; display: none; width: 100%; height: 100%; top: 0; left: 0; background: rgba(0,0,0,0.95); z-index: 2000; justify-content: center; align-items: center; }
+        #overlay img { max-width: 85%; border-radius: 30px; border: 2px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-glow" id="cursorGlow"></div>
+    <div class="stars-container" id="stars"></div>
+
+    <div class="ticker-wrap">
+        <div class="ticker-item">✨ صيانة جميع أنواع المكانس والخلاطات والمراوح ✨</div>
+        <div class="ticker-item">🛠️ دقة في المواعيد - قطع غيار أصلية - خبرة سنوات 🛠️</div>
+        <div class="ticker-item">⚡ شركة الإمام للأدوات الكهربائية ترحب بكم ⚡</div>
+    </div>
+
+    <header>
+        <h1>شركة الإمام للأدوات الكهربائية</h1>
+        <div class="hero-card">
+            <div class="address-tag"><i class="fas fa-map-marker-alt"></i> البيلوق - شارع التأمين الصحي</div>
+            <span class="name-main">الأستاذ حمدي الإمام</span>
+            <span class="name-son">وولده المهندس / أحمد حمدي</span>
+            <div class="service-pill">لصيانة جميع أنواع الأجهزة الكهربائية</div>
+        </div>
+        <div class="work-time-frame">
+            <i class="fas fa-history"></i>
+            <div>
+                <strong style="color: var(--gold);">مواعيد العمل:</strong>
+                <span>من 8 صباحاً حتى 8 مساءً</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="faq-section">
+        <h2 style="color: var(--gold); margin-bottom: 20px; font-size: 2rem;">فريق العمل</h2>
+        <div class="gallery" style="padding: 0;">
+            <div class="glass-card reveal">
+                <img src="hamdy.jpg" alt="حمدي الإمام" class="team-img">
+                <h3 style="margin: 5px 0;">أ/ حمدي الإمام</h3>
+                <p style="font-size: 0.9rem;">خبير الصيانة الأول ومؤسس الشركة</p>
+            </div>
+            <div class="glass-card reveal">
+                <img src="ahmed.jpg" alt="أحمد حمدي" class="team-img">
+                <h3 style="margin: 5px 0;">م/ أحمد حمدي</h3>
+                <p style="font-size: 0.9rem;">مهندس متخصص في الدوائر الإلكترونية</p>
+            </div>
+        </div>
+    </div>
+
+    <h2 style="color: var(--gold); margin-top: 40px;">خدماتنا المتخصصة</h2>
+    <div class="gallery">
+        <div class="glass-card" onclick="openImg('1.jpg')">
+            <img src="1.jpg" alt="مكانس">
+            <p style="font-size: 1.4rem; font-weight: 700;">مكانس كهربائية</p>
+        </div>
+        <div class="glass-card" onclick="openImg('2.jpg')">
+            <img src="2.jpg" alt="مراوح">
+            <p style="font-size: 1.4rem; font-weight: 700;">مراوح هواء</p>
+        </div>
+        <div class="glass-card" onclick="openImg('3.jpg')">
+            <img src="3.jpg" alt="مكاوي">
+            <p style="font-size: 1.4rem; font-weight: 700;">مكاوي ملابس</p>
+        </div>
+        <div class="glass-card" onclick="openImg('4.jpg')">
+            <img src="4.jpg" alt="خلاطات">
+            <p style="font-size: 1.4rem; font-weight: 700;">خلاطات ومحضرات</p>
+        </div>
+    </div>
+
+    <h2 style="color: var(--gold); margin-top: 40px;">متجر قطع الغيار الأصلية</h2>
+    <div class="gallery">
+        <div class="glass-card reveal">
+            <img src="bag.jpg" alt="كيس مكنسة">
+            <p style="font-size: 1.2rem; font-weight: 700;">أكياس مكانس (جميع الماركات)</p>
+            <a href="https://wa.me/201557323299?text=طلب كيس مكنسة" class="phone-frame" style="width: 80%; font-size: 0.8rem; margin-top: 10px;">طلب القطعة الآن</a>
+        </div>
+        <div class="glass-card reveal">
+            <img src="blade.jpg" alt="ريشة مروحة">
+            <p style="font-size: 1.2rem; font-weight: 700;">ريش مراوح أصلية</p>
+            <a href="https://wa.me/201557323299?text=طلب ريشة مروحة" class="phone-frame" style="width: 80%; font-size: 0.8rem; margin-top: 10px;">طلب القطعة الآن</a>
+        </div>
+        <div class="glass-card reveal">
+            <img src="seal.jpg" alt="جلدة خلاط">
+            <p style="font-size: 1.2rem; font-weight: 700;">جلد وجلب خلاطات</p>
+            <a href="https://wa.me/201557323299?text=طلب جلدة خلاط" class="phone-frame" style="width: 80%; font-size: 0.8rem; margin-top: 10px;">طلب القطعة الآن</a>
+        </div>
+    </div>
+
+    <div class="gallery">
+        <div class="glass-card reveal">
+            <h2 style="color: var(--gold); font-size: 2.5rem; margin: 0;">+25</h2>
+            <p>سنة من الخبرة</p>
+        </div>
+        <div class="glass-card reveal">
+            <h2 style="color: var(--gold); font-size: 2.5rem; margin: 0;">100%</h2>
+            <p>قطع غيار أصلية</p>
+        </div>
+        <div class="glass-card reveal">
+            <h2 style="color: var(--gold); font-size: 2.5rem; margin: 0;">+5000</h2>
+            <p>جهاز تم إصلاحه</p>
+        </div>
+    </div>
+
+    <div class="faq-section">
+        <div class="hero-card" style="border-style: solid; max-width: 100%;">
+            <h2 style="color: var(--gold); margin: 0 0 15px 0;"><i class="fas fa-tools"></i> تتبع حالة جهازك</h2>
+            <div style="display: flex; gap: 10px; width: 100%; max-width: 400px;">
+                <input type="text" id="ticketId" class="form-input" placeholder="رقم الإيصال">
+                <button onclick="checkStatus()" class="phone-frame" style="width: 120px; cursor: pointer; margin: 10px 0;">بحث</button>
+            </div>
+            <div id="statusResult" class="status-box"></div>
+        </div>
+    </div>
+
+    <div class="faq-section">
+        <div class="hero-card" style="border-style: solid; max-width: 100%;">
+            <h2 style="color: var(--gold); margin: 0 0 15px 0;"><i class="fas fa-calendar-check"></i> احجز موعد صيانة</h2>
+            <form id="bookingForm" style="width: 100%; text-align: right;">
+                <label>الاسم بالكامل:</label>
+                <input type="text" class="form-input" required>
+                
+                <label>رقم التليفون:</label>
+                <input type="tel" class="form-input" placeholder="01xxxxxxxxx" required>
+
+                <label>البلد / العنوان:</label>
+                <input type="text" class="form-input" placeholder="مثال: البيلوق" required>
+
+                <label>نوع الجهاز:</label>
+                <input type="text" class="form-input" placeholder="مثال: مكنسة توشيبا" required>
+
+                <label>وصف العطل:</label>
+                <textarea class="form-input" rows="3" placeholder="اشرح لنا المشكلة باختصار"></textarea>
+
+                <button type="submit" class="phone-frame" style="width: 100%; max-width: 100%; cursor: pointer; margin-top: 15px;">إرسال طلب</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="faq-section">
+        <h2 style="color: var(--gold); margin-bottom: 30px; font-size: 2rem;">نصائح وإرشادات</h2>
+        <div class="faq-item">
+            <div class="faq-question">كيف تحمي خلاطك من الاحتراق؟ <i class="fas fa-plus"></i></div>
+            <div class="faq-answer"><p>لا تملأ الدورق لأقصى سعة، وابدأ دائماً بالسرعة المنخفضة ثم ارفعها تدريجياً.</p></div>
+        </div>
+        <div class="faq-item">
+            <div class="faq-question">سر الحفاظ على قوة المروحة <i class="fas fa-plus"></i></div>
+            <div class="faq-answer"><p>التنظيف الدوري للريش يقلل الحمل على الموتور، وتشحيم "الجلب" يمنع تآكلها.</p></div>
+        </div>
+    </div>
+
+    <div class="hero-card" style="margin: 60px auto 80px; border-style: dashed; max-width: 750px;">
+        <i class="fas fa-certificate" style="font-size: 3rem; color: var(--gold);"></i>
+        <h3 style="font-size: 1.8rem;">جاهز لإعادة جهازك كما كان؟</h3>
+        <p>لا تتردد في استشارتنا هاتفياً.. الفحص المبدئي دائماً في خدمتك</p>
+        <div class="contact-frame-container">
+            <a href="tel:01557323299" class="phone-frame play-sound"><i class="fas fa-phone-alt"></i><span>01557323299</span></a>
+            <a href="https://wa.me/201080543101" class="phone-frame play-sound" style="border-color: #25d366;"><i class="fab fa-whatsapp" style="color: #25d366;"></i><span>01080543101</span></a>
+        </div>
+    </div>
+
+    <footer style="padding: 40px 20px 80px; background: rgba(0,0,0,0.6); border-top: 1px solid var(--border);">
+        <p>© 2026 شركة الإمام للأدوات الكهربائية</p>
+        <div class="address-tag" style="margin-top: 10px; font-size: 0.8rem; animation: none;">تغطية كاملة لقرية البيلوق والمناطق المجاورة</div>
+    </footer>
+
+    <a href="https://wa.me/201557323299" class="whatsapp-float play-sound" target="_blank"><i class="fab fa-whatsapp"></i></a>
+    <div id="overlay" onclick="this.style.display='none'"><img id="expandedImg"></div>
+
+    <script>
+        const clickSound = new Audio('https://www.soundjay.com/buttons/button-16.mp3');
+        document.querySelectorAll('.play-sound').forEach(button => {
+            button.addEventListener('click', () => { clickSound.play(); });
+        });
+
+        const glow = document.getElementById('cursorGlow');
+        document.addEventListener('mousemove', (e) => {
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        });
+
+        const starContainer = document.getElementById('stars');
+        for (let i = 0; i < 120; i++) {
+            const star = document.createElement('div');
+            star.style.cssText = `position:absolute; left:${Math.random()*100}%; top:${Math.random()*100}%; width:1px; height:1px; background:#fff; border-radius:50%; opacity:${Math.random()};`;
+            starContainer.appendChild(star);
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('reveal'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.glass-card').forEach(card => observer.observe(card));
+
+        function openImg(src) {
+            document.getElementById("expandedImg").src = src;
+            document.getElementById("overlay").style.display = "flex";
+            clickSound.play();
+        }
+
+        document.querySelectorAll('.faq-question').forEach(q => {
+            q.addEventListener('click', () => {
+                const answer = q.nextElementSibling;
+                const icon = q.querySelector('i');
+                if (answer.style.maxHeight) {
+                    answer.style.maxHeight = null;
+                    icon.className = 'fas fa-plus';
+                } else {
+                    answer.style.maxHeight = answer.scrollHeight + "px";
+                    icon.className = 'fas fa-minus';
+                }
+            });
+        });
+
+        function checkStatus() {
+            const id = document.getElementById('ticketId').value;
+            const res = document.getElementById('statusResult');
+            res.style.display = 'block';
+            res.innerHTML = id == "101" ? "✅ حالة الجهاز: <b>جاهز للاستلام</b>" : "🟠 حالة الجهاز: <b>جاري الفحص..</b>";
+        }
+
+        document.getElementById('bookingForm').onsubmit = (e) => {
+            e.preventDefault();
+            alert('تم إرسال طلبك بنجاح! سنتواصل معك قريباً.');
+            e.target.reset();
+        };
+    </script>
+</body>
+</html>
